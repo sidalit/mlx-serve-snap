@@ -15,7 +15,7 @@ grade: stable
 confinement: strict
 license: MIT
 icon: snap/gui/mlx-serve.png
-website: https://github.com/ddalcu/mlx-serve
+website: https://mlxserve.com/
 contact: https://github.com/sidalit/mlx-serve-snap/issues
 source-code:
   - https://github.com/sidalit/mlx-serve-snap
