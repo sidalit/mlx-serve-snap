@@ -7,7 +7,7 @@ mlx_prepare_runtime() {
     mkdir -p "$HOME/.mlx-serve/models" "$HOME/tmp"
     export TMPDIR="$HOME/tmp"
 
-    export CUDA_HOME="$SNAP/usr/local/cuda-13.4"
+    export CUDA_HOME="$SNAP/usr/local/cuda-13.5"
     export CUDA_PATH="$CUDA_HOME"
     local runtime_libraries="$SNAP/lib/mlx/lib:$SNAP/lib/llama/lib:$SNAP/lib/ds4-linux"
     runtime_libraries+=":$CUDA_HOME/lib64:$CUDA_HOME/targets/x86_64-linux/lib"

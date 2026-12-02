@@ -181,13 +181,13 @@ parts:
       - build-essential
       - cmake
       - git
-      - cuda-toolkit-13-4
+      - cuda-toolkit-13-5
       - libcudnn9-dev-cuda-13
       - liblapacke-dev
       - libopenblas-dev
     build-environment: &cuda-build-environment
-      - CUDA_HOME: /usr/local/cuda-13.4
-      - PATH: /usr/local/cuda-13.4/bin:$CRAFT_STAGE/opt/zig:$PATH
+      - CUDA_HOME: /usr/local/cuda-13.5
+      - PATH: /usr/local/cuda-13.5/bin:$CRAFT_STAGE/opt/zig:$PATH
       - on amd64:
           - CUDA_ARCH: '75;86;120'
           - ZIG_CPU: x86_64_v3
@@ -295,7 +295,7 @@ parts:
       - mlx-serve-source
     build-packages:
       - build-essential
-      - cuda-toolkit-13-4
+      - cuda-toolkit-13-5
     build-environment: *cuda-build-environment
     override-build: |
       set -euo pipefail
@@ -341,7 +341,7 @@ parts:
       fetch="$CRAFT_STAGE/usr/src/mlx-serve/scripts/fetch-llama.sh"
       tag=$(sed -n 's/^LLAMA_TAG="${LLAMA_TAG:-\(b[0-9]*\)}"$/\1/p' "$fetch")
       cuda=$(sed -n 's/^ *URL="$RELEASE\/llama-${LLAMA_TAG}-bin-ubuntu-cuda-\([0-9.]*\)-${ARCH}\.tar\.gz"$/\1/p' "$fetch")
-      if [ -z "$tag" ] || [ "$cuda" != 13.4 ]; then
+      if [ -z "$tag" ] || { [ "$cuda" != 13.4 ] && [ "$cuda" != 13.5 ]; }; then
         echo "Unexpected llama.cpp pin in fetch-llama.sh: '$tag' for CUDA '$cuda'" >&2
         exit 1
       fi
@@ -455,14 +455,14 @@ parts:
       - libwebp7
       - libgomp1
       # Header packages are intentional: MLX JIT compiles CUDA kernels at runtime.
-      - cuda-cudart-dev-13-4
-      - cuda-crt-13-4
-      - cuda-nvrtc-13-4
-      - libcublas-13-4
-      - libcufft-13-4
-      - libcusolver-13-4
-      - libcusparse-13-4
-      - libnvjitlink-13-4
+      - cuda-cudart-dev-13-5
+      - cuda-crt-13-5
+      - cuda-nvrtc-13-5
+      - libcublas-13-5
+      - libcufft-13-5
+      - libcusolver-13-5
+      - libcusparse-13-5
+      - libnvjitlink-13-5
       - libcudnn9-cuda-13
     override-build: |
       craftctl default
@@ -470,8 +470,8 @@ parts:
         "$CRAFT_PART_INSTALL/etc/ssl/certs/ca-certificates.crt"
     prime:
       # The host supplies libcuda.so.1. Never ship CUDA's nonfunctional driver stubs.
-      - -usr/local/cuda-13.4/targets/*/lib/stubs
-      - -usr/local/cuda-13.4/targets/*/lib/*.a
-      - -usr/local/cuda-13.4/lib64/stubs
-      - -usr/local/cuda-13.4/bin
-      - -usr/local/cuda-13.4/nvvm
+      - -usr/local/cuda-13.5/targets/*/lib/stubs
+      - -usr/local/cuda-13.5/targets/*/lib/*.a
+      - -usr/local/cuda-13.5/lib64/stubs
+      - -usr/local/cuda-13.5/bin
+      - -usr/local/cuda-13.5/nvvm
