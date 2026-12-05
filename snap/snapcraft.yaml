@@ -263,13 +263,15 @@ parts:
       case "$SNAPCRAFT_PROJECT_VERSION" in git-*) ;; *) exit 0 ;; esac
       cp -a "$CRAFT_STAGE/usr/src/mlx-serve/lib/mlxc-src/." .
       rm -rf .git
-      patches="$CRAFT_STAGE/usr/src/mlx-serve/patches"
-      if ! git apply --reverse --check "$patches/mlxc-gather-qmm-global-scale.patch" 2>/dev/null; then
-        git apply "$patches/mlxc-gather-qmm-global-scale.patch"
-      fi
-      if ! git apply --reverse --check "$patches/mlxc-x86-f16-data-alias.patch" 2>/dev/null; then
-        git apply "$patches/mlxc-x86-f16-data-alias.patch"
-      fi
+      src="$CRAFT_STAGE/usr/src/mlx-serve"
+      # Apply the MLX-C patches upstream's Linux build names, in its order.
+      for name in $(grep -oE 'mlxc-[a-z0-9-]+' "$src/scripts/build-mlx-linux.sh" | awk '!seen[$0]++'); do
+        patch="$src/patches/$name.patch"
+        [ -f "$patch" ] || continue
+        if ! git apply --reverse --check "$patch" 2>/dev/null; then
+          git apply "$patch"
+        fi
+      done
       cmake -S . -B snap-build \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/lib/mlx \
