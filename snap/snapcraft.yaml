@@ -409,12 +409,6 @@ parts:
           printf 'mlx=%s mlxc=%s backend=cuda cuda_arch=%s inputs=%s\n' \
             "$mlx_commit" "$mlxc_commit" "$CUDA_ARCH" "$patch_stamp" > lib/mlx/.version
 
-          mkdir -p snap-jinja
-          for unit in caps lexer parser runtime jinja_string value jinja_wrapper; do
-            zig c++ -std=c++17 -O2 -DNDEBUG -mcpu="$ZIG_CPU" -I lib/jinja_cpp \
-              -c "lib/jinja_cpp/$unit.cpp" -o "snap-jinja/$unit.o"
-          done
-          ar rcsD lib/jinja_cpp/libjinja-linux.a snap-jinja/*.o
           zig build -Doptimize=ReleaseFast -Dcpu="$ZIG_CPU" \
             -Dversion="$SNAPCRAFT_PROJECT_VERSION" -Dds4-commit="${ds4_commit:0:7}"
           install -Dm755 zig-out/bin/mlx-serve "$CRAFT_PART_INSTALL/zig-out/bin/mlx-serve"
