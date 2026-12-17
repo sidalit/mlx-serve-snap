@@ -2,6 +2,7 @@ name: mlx-serve
 base: core24
 version: '26.12.6'
 title: MLX-Serve
+icon: snap/gui/mlx-serve.png
 summary: Local model inference with OpenAI, Anthropic and Ollama APIs
 description: |
   Run local models through a native command-line server and browser console.
@@ -11,18 +12,17 @@ description: |
   This Linux package requires a supported NVIDIA GPU and host driver 580 or
   newer. It includes the CUDA runtime and supports amd64 and arm64 systems.
   The optional system daemon is disabled until explicitly configured.
+license: MIT
 grade: stable
 confinement: strict
-license: MIT
-icon: snap/gui/mlx-serve.png
 website: https://mlxserve.com/
-contact: https://github.com/sidalit/mlx-serve-snap/issues
 source-code:
-  - https://github.com/sidalit/mlx-serve-snap
   - https://github.com/ddalcu/mlx-serve
+  - https://github.com/sidalit/mlx-serve-snap
 issues:
-  - https://github.com/sidalit/mlx-serve-snap/issues
   - https://github.com/ddalcu/mlx-serve/issues
+  - https://github.com/sidalit/mlx-serve-snap/issues
+contact: https://github.com/sidalit/mlx-serve-snap/issues
 
 platforms:
   amd64:
