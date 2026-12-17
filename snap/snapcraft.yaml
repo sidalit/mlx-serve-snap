@@ -1,6 +1,6 @@
 name: mlx-serve
 base: core24
-version: '26.12.2'
+version: '26.12.4'
 title: MLX-Serve
 summary: Local model inference with OpenAI, Anthropic and Ollama APIs
 description: |
@@ -71,18 +71,9 @@ parts:
     source-submodules: []
     override-pull: |
       craftctl default
-      # Fetch the submodules this commit still lists; upstream drops some over
-      # time. MLX, MLX-C and ds4 are built at the commits recorded here.
-      listed=$(git config --file .gitmodules --get-regexp '\.path$' | cut -d' ' -f2)
-      submodules=()
-      for path in lib/ds4 lib/mlx-src lib/mlxc-src \
-        lib/opencode2-mlx-serve lib/mlx-serve-gguf lib/sushi; do
-        if grep -qxF "$path" <<< "$listed"; then
-          submodules+=("$path")
-        fi
-      done
+      submodules=(lib/mlx-src lib/mlxc-src)
       git submodule update --init --recursive -- "${submodules[@]}"
-      for path in lib/ds4 lib/mlx-src lib/mlxc-src; do
+      for path in "${submodules[@]}"; do
         printf '%s %s\n' "$path" "$(git -C "$path" rev-parse HEAD)"
       done > snap-submodule-commits
     organize:
@@ -93,8 +84,8 @@ parts:
   zig:
     plugin: dump
     source:
-      - on amd64: https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz
-      - on arm64: https://ziglang.org/download/0.17.0/zig-aarch64-linux-0.17.0.tar.xz
+      - on amd64: https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+      - on arm64: https://ziglang.org/download/0.17.1/zig-aarch64-linux-0.17.1.tar.xz
     source-type: tar
     organize:
       '*': opt/zig/
@@ -291,43 +282,6 @@ parts:
     prime:
       - -lib/mlx/lib/cmake
 
-  ds4:
-    plugin: nil
-    after:
-      - mlx-serve-source
-    build-packages:
-      - build-essential
-      - cuda-toolkit-13-5
-    build-environment: *cuda-build-environment
-    override-build: |
-      set -euo pipefail
-      # Release builds use the ds4 library from upstream's release tarball instead.
-      case "$SNAPCRAFT_PROJECT_VERSION" in git-*) ;; *) exit 0 ;; esac
-      cp -a "$CRAFT_STAGE/usr/src/mlx-serve/lib/ds4/." .
-      rm -rf .git
-      # Isolate the GNU C++ runtime from Zig's exception machinery.
-      IFS=';' read -r -a arches <<< "$CUDA_ARCH"
-      gencode=''
-      for arch in "${arches[@]}"; do
-        case "$arch" in 120|121) arch="${arch}a" ;; esac
-        gencode+=" -gencode arch=compute_$arch,code=[sm_$arch,compute_$arch]"
-      done
-      make_args=("CC=cc -fPIC" "NVCC_ARCH_FLAGS=$gencode")
-      export NVCC_APPEND_FLAGS=-Xcompiler=-fPIC
-      read -r -a objects <<< "$(make -s "${make_args[@]}" \
-        --eval='print-core-objs: ; @echo $(CORE_OBJS)' print-core-objs)"
-      make -j"$CRAFT_PARALLEL_BUILD_COUNT" "${make_args[@]}" "${objects[@]}"
-      printf '{ global: ds4_*; local: *; };\n' > snap-exports.map
-      g++ -shared -o libds4.so "${objects[@]}" \
-        -Wl,-Bsymbolic -Wl,--version-script=snap-exports.map \
-        -static-libstdc++ -static-libgcc -L"$CUDA_HOME/lib64" -lcudart -lcublas
-      install -Dm755 libds4.so "$CRAFT_PART_INSTALL/lib/ds4-linux/libds4.so"
-      mkdir -p "$CRAFT_PART_INSTALL/usr/src/ds4"
-      cp -a ./*.h "$CRAFT_PART_INSTALL/usr/src/ds4/"
-      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/doc/ds4/LICENSE"
-    prime:
-      - -usr/src
-
   llama:
     plugin: nil
     after:
@@ -372,7 +326,6 @@ parts:
       - mlx-serve-source
       - zig
       - mlxc
-      - ds4
       - llama
     build-packages:
       - ca-certificates
@@ -389,12 +342,10 @@ parts:
         git-*)
           cp -a "$src/." .
           # The parts above build these submodules; Zig gets only their headers.
-          rm -rf lib/ds4 lib/mlx-src lib/mlxc-src
-          mkdir -p lib/ds4 lib/mlx-src lib/mlxc-src
+          rm -rf lib/mlx-src lib/mlxc-src
+          mkdir -p lib/mlx-src lib/mlxc-src
           cp -a "$CRAFT_STAGE/lib/mlx" lib/
           cp -a "$CRAFT_STAGE/lib/llama" lib/
-          cp -a "$CRAFT_STAGE/lib/ds4-linux" lib/
-          cp -a "$CRAFT_STAGE/usr/src/ds4/." lib/ds4/
           cp -a "$CRAFT_STAGE/usr/src/mlx/." lib/mlx-src/
           commit() {
             awk -v path="$1" '$1 == path { print $2; found = 1 } END { exit !found }' \
@@ -402,7 +353,6 @@ parts:
           }
           mlx_commit=$(commit lib/mlx-src)
           mlxc_commit=$(commit lib/mlxc-src)
-          ds4_commit=$(commit lib/ds4)
 
           # Include both upstream patches and this recipe in the runtime PTX cache key.
           patch_stamp=$(cat patches/mlx*.patch "$CRAFT_PROJECT_DIR/snap/snapcraft.yaml" | sha256sum | cut -c1-16)
@@ -410,7 +360,7 @@ parts:
             "$mlx_commit" "$mlxc_commit" "$CUDA_ARCH" "$patch_stamp" > lib/mlx/.version
 
           zig build -Doptimize=ReleaseFast -Dcpu="$ZIG_CPU" \
-            -Dversion="$SNAPCRAFT_PROJECT_VERSION" -Dds4-commit="${ds4_commit:0:7}"
+            -Dversion="$SNAPCRAFT_PROJECT_VERSION"
           install -Dm755 zig-out/bin/mlx-serve "$CRAFT_PART_INSTALL/zig-out/bin/mlx-serve"
           install -Dm644 lib/mlx/.version "$CRAFT_PART_INSTALL/lib/mlx/.version"
           ;;
@@ -426,10 +376,9 @@ parts:
           curl -fL -o release.tar.gz "https://github.com/ddalcu/mlx-serve/releases/download/$tag/$asset"
           echo "${digest#sha256:}  release.tar.gz" | sha256sum --check --strict
           tar -xzf release.tar.gz -C "$CRAFT_PART_INSTALL" \
-            zig-out/bin/mlx-serve lib/mlx/lib lib/mlx/include lib/ds4-linux/libds4.so
+            zig-out/bin/mlx-serve lib/mlx/lib lib/mlx/include
           install -Dm644 "$src/lib/mlx-src/LICENSE" "$CRAFT_PART_INSTALL/usr/share/doc/mlx/LICENSE"
           install -Dm644 "$src/lib/mlxc-src/LICENSE" "$CRAFT_PART_INSTALL/usr/share/doc/mlx-c/LICENSE"
-          install -Dm644 "$src/lib/ds4/LICENSE" "$CRAFT_PART_INSTALL/usr/share/doc/ds4/LICENSE"
           ;;
       esac
       for license in LICENSE LICENSE-APACHE-2.0 NOTICE; do

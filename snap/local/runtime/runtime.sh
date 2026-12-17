@@ -9,7 +9,7 @@ mlx_prepare_runtime() {
 
     export CUDA_HOME="$SNAP/usr/local/cuda-13.5"
     export CUDA_PATH="$CUDA_HOME"
-    local runtime_libraries="$SNAP/lib/mlx/lib:$SNAP/lib/llama/lib:$SNAP/lib/ds4-linux"
+    local runtime_libraries="$SNAP/lib/mlx/lib:$SNAP/lib/llama/lib"
     runtime_libraries+=":$CUDA_HOME/lib64:$CUDA_HOME/targets/x86_64-linux/lib"
     runtime_libraries+=":$CUDA_HOME/targets/aarch64-linux/lib:$CUDA_HOME/targets/sbsa-linux/lib"
     runtime_libraries+=":$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/usr/lib/aarch64-linux-gnu"
