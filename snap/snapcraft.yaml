@@ -1,6 +1,6 @@
 name: mlx-serve
 base: core24
-version: '26.12.4'
+version: '26.12.5'
 title: MLX-Serve
 summary: Local model inference with OpenAI, Anthropic and Ollama APIs
 description: |
