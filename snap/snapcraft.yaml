@@ -303,11 +303,11 @@ parts:
       fi
       case "$(uname -m)" in x86_64) arch=x64 ;; aarch64) arch=arm64 ;; esac
       asset="llama-$tag-bin-ubuntu-cuda-$cuda-$arch.tar.gz"
-      digest=$(curl -fsSL "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/$tag" |
+      digest=$(curl -fsSL --retry 3 --retry-connrefused "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/$tag" |
         python3 -c 'import json, sys; print(next(a["digest"] for a in json.load(sys.stdin)["assets"] if a["name"] == sys.argv[1]))' "$asset")
-      curl -fL -o prebuilt.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$asset"
+      curl -fL --retry 3 --retry-connrefused -o prebuilt.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$asset"
       echo "${digest#sha256:}  prebuilt.tar.gz" | sha256sum --check --strict
-      curl -fL -o source.tar.gz "https://github.com/ggml-org/llama.cpp/archive/refs/tags/$tag.tar.gz"
+      curl -fL --retry 3 --retry-connrefused -o source.tar.gz "https://github.com/ggml-org/llama.cpp/archive/refs/tags/$tag.tar.gz"
       mkdir -p prebuilt source
       tar -xzf prebuilt.tar.gz -C prebuilt
       tar -xzf source.tar.gz -C source --strip-components=1
@@ -371,9 +371,9 @@ parts:
           case "$(uname -m)" in x86_64) arch=x64 ;; aarch64) arch=arm64 ;; esac
           tag="v$SNAPCRAFT_PROJECT_VERSION"
           asset="mlx-serve-linux-$arch-cuda13.tar.gz"
-          digest=$(curl -fsSL "https://api.github.com/repos/ddalcu/mlx-serve/releases/tags/$tag" |
+          digest=$(curl -fsSL --retry 3 --retry-connrefused "https://api.github.com/repos/ddalcu/mlx-serve/releases/tags/$tag" |
             python3 -c 'import json, sys; print(next(a["digest"] for a in json.load(sys.stdin)["assets"] if a["name"] == sys.argv[1]))' "$asset")
-          curl -fL -o release.tar.gz "https://github.com/ddalcu/mlx-serve/releases/download/$tag/$asset"
+          curl -fL --retry 3 --retry-connrefused -o release.tar.gz "https://github.com/ddalcu/mlx-serve/releases/download/$tag/$asset"
           echo "${digest#sha256:}  release.tar.gz" | sha256sum --check --strict
           tar -xzf release.tar.gz -C "$CRAFT_PART_INSTALL" \
             zig-out/bin/mlx-serve lib/mlx/lib lib/mlx/include
