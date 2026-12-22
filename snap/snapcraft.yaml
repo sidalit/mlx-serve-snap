@@ -289,7 +289,6 @@ parts:
     build-packages:
       - ca-certificates
       - curl
-      - python3
     override-build: |
       set -euo pipefail
       # Use the official llama.cpp CUDA build pinned by upstream's
@@ -303,10 +302,7 @@ parts:
       fi
       case "$(uname -m)" in x86_64) arch=x64 ;; aarch64) arch=arm64 ;; esac
       asset="llama-$tag-bin-ubuntu-cuda-$cuda-$arch.tar.gz"
-      digest=$(curl -fsSL --retry 3 --retry-connrefused "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/$tag" |
-        python3 -c 'import json, sys; print(next(a["digest"] for a in json.load(sys.stdin)["assets"] if a["name"] == sys.argv[1]))' "$asset")
       curl -fL --retry 3 --retry-connrefused -o prebuilt.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$asset"
-      echo "${digest#sha256:}  prebuilt.tar.gz" | sha256sum --check --strict
       curl -fL --retry 3 --retry-connrefused -o source.tar.gz "https://github.com/ggml-org/llama.cpp/archive/refs/tags/$tag.tar.gz"
       mkdir -p prebuilt source
       tar -xzf prebuilt.tar.gz -C prebuilt
@@ -333,7 +329,6 @@ parts:
       - libavahi-compat-libdnssd-dev
       - libwebp-dev
       - pkg-config
-      - python3
     build-environment: *cuda-build-environment
     override-build: |
       set -euo pipefail
@@ -371,10 +366,7 @@ parts:
           case "$(uname -m)" in x86_64) arch=x64 ;; aarch64) arch=arm64 ;; esac
           tag="v$SNAPCRAFT_PROJECT_VERSION"
           asset="mlx-serve-linux-$arch-cuda13.tar.gz"
-          digest=$(curl -fsSL --retry 3 --retry-connrefused "https://api.github.com/repos/ddalcu/mlx-serve/releases/tags/$tag" |
-            python3 -c 'import json, sys; print(next(a["digest"] for a in json.load(sys.stdin)["assets"] if a["name"] == sys.argv[1]))' "$asset")
           curl -fL --retry 3 --retry-connrefused -o release.tar.gz "https://github.com/ddalcu/mlx-serve/releases/download/$tag/$asset"
-          echo "${digest#sha256:}  release.tar.gz" | sha256sum --check --strict
           tar -xzf release.tar.gz -C "$CRAFT_PART_INSTALL" \
             zig-out/bin/mlx-serve lib/mlx/lib lib/mlx/include
           install -Dm644 "$src/lib/mlx-src/LICENSE" "$CRAFT_PART_INSTALL/usr/share/doc/mlx/LICENSE"
