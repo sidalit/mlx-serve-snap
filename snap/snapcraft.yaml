@@ -5,13 +5,34 @@ title: MLX-Serve
 icon: snap/gui/mlx-serve.png
 summary: Local model inference with OpenAI, Anthropic and Ollama APIs
 description: |
-  Run local models through a native command-line server and browser console.
-  MLX-Serve provides OpenAI, Anthropic and Ollama-compatible HTTP APIs and
-  downloads models from Hugging Face.
+  MLX-Serve runs language models on your computer and serves them through
+  OpenAI, Anthropic and Ollama-compatible HTTP APIs, with a browser console.
+  It downloads models from Hugging Face.
 
-  This Linux package requires a supported NVIDIA GPU and host driver 580 or
-  newer. It includes the CUDA runtime and supports amd64 and arm64 systems.
-  The optional system daemon is disabled until explicitly configured.
+  **Requirements**
+
+  You need a supported NVIDIA GPU with driver 580 or newer.
+
+  **Getting started**
+
+  Run a model. It is downloaded the first time:
+
+     mlx-serve run gemma4 --host 127.0.0.1
+
+  **Settings**
+
+  To run it as a background service on `http://127.0.0.1:11234`:
+
+     sudo snap set mlx-serve daemon.enabled=true
+
+  Set daemon.api-key before you open the service to your network with
+  daemon.host=0.0.0.0. Models are kept in ~/snap/mlx-serve/common, and in
+  /var/snap/mlx-serve/common for the service.
+
+  **Access**
+
+  The mlx-serve command can use files in your home directory. The service
+  cannot.
 license: MIT
 grade: stable
 confinement: strict
