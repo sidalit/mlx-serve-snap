@@ -1,6 +1,6 @@
 name: mlx-serve
 base: core24
-version: '26.12.6'
+version: '27.1.1'
 title: MLX-Serve
 icon: snap/gui/mlx-serve.png
 summary: Local model inference with OpenAI, Anthropic and Ollama APIs
